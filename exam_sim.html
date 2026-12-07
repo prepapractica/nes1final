@@ -7,6 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF for Letter-Size Multi-Page Diagnostic Report Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -58,10 +60,10 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left bg-slate-50 p-5 rounded-2xl border border-slate-200 text-xs sm:text-sm">
                 <div class="flex items-start gap-3">
-                    <i class="fa-solid fa-shuffle text-indigo-600 text-lg mt-0.5"></i>
+                    <i class="fa-solid fa-vials text-indigo-600 text-lg mt-0.5"></i>
                     <div>
-                        <strong class="block text-slate-900">Fresh Random Draw</strong>
-                        <span class="text-slate-600">Every attempt pulls 40 original items distinct from Key A & Key B.</span>
+                        <strong class="block text-slate-900">50% Nomenclature Focus</strong>
+                        <span class="text-slate-600">20 Nomenclature questions + 20 Matter, Atomic & Trend questions.</span>
                     </div>
                 </div>
                 <div class="flex items-start gap-3">
@@ -72,15 +74,29 @@
                     </div>
                 </div>
                 <div class="flex items-start gap-3">
-                    <i class="fa-solid fa-user-shield text-amber-600 text-lg mt-0.5"></i>
+                    <i class="fa-solid fa-file-pdf text-rose-600 text-lg mt-0.5"></i>
                     <div>
-                        <strong class="block text-slate-900">No-Spoiler Report</strong>
-                        <span class="text-slate-600">Missed items show diagnostic hints & module links, never the answer key.</span>
+                        <strong class="block text-slate-900">Letter PDF Report</strong>
+                        <span class="text-slate-600">Generates a multi-page Letter PDF with answers & topics to review.</span>
                     </div>
                 </div>
             </div>
 
-            <div class="pt-2">
+            <!-- Step 1: Student Identification Form -->
+            <div class="max-w-md mx-auto bg-indigo-50/70 border border-indigo-200 p-5 rounded-2xl text-left space-y-3">
+                <label for="studentNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-indigo-950">
+                    Step 1: Enter Student Full Name <span class="text-rose-600">*</span>
+                </label>
+                <input type="text" id="studentNameInput" placeholder="e.g., Sofia Martinez"
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <input type="text" id="studentGroupInput" placeholder="Group / Class (Optional, e.g., 101)"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                <p id="nameErrorMsg" class="hidden text-xs font-bold text-rose-600">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i>Please enter your full name before starting the exam.
+                </p>
+            </div>
+
+            <div class="pt-1">
                 <button onclick="startExam()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-8 py-4 rounded-2xl shadow-lg text-base transition inline-flex items-center gap-3">
                     <span>Begin 90-Minute Mock Exam</span>
                     <i class="fa-solid fa-play"></i>
@@ -166,9 +182,19 @@
         <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                    <span class="text-amber-400 text-xs font-extrabold uppercase tracking-wider">Socratic Post-Exam Diagnostic</span>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Mock Exam Performance Breakdown</h1>
+                    <span class="text-amber-400 text-xs font-extrabold uppercase tracking-wider">Post-Exam Diagnostic & PDF Export</span>
+                    <h1 id="resultStudentHeader" class="text-2xl sm:text-3xl font-extrabold mt-1">Mock Exam Performance Breakdown</h1>
                     <p id="timeTakenText" class="text-slate-300 text-sm mt-1"></p>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <button onclick="downloadPDFReport()" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm transition inline-flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-base"></i>
+                            <span>Download Full Report (Letter PDF)</span>
+                        </button>
+                        <button onclick="location.reload()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition inline-flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>New 40-Question Exam</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="bg-slate-800 border border-slate-700 px-6 py-4 rounded-2xl text-center shrink-0">
                     <div class="text-xs text-slate-400 uppercase font-bold">Final Score</div>
@@ -177,41 +203,38 @@
                 </div>
             </div>
 
-            <!-- 4 Section Breakdown Bars -->
+            <!-- 4 Section Breakdown Bars (7 + 7 + 6 + 20 = 40) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800 text-xs">
                 <div class="bg-slate-800/70 p-4 rounded-xl">
                     <div class="text-sky-300 font-bold">1. Matter & Measure</div>
-                    <div id="resMod1" class="text-xl font-extrabold mt-1">0 / 10</div>
+                    <div id="resMod1" class="text-xl font-extrabold mt-1">0 / 7</div>
                     <a href="matter.html" class="text-amber-300 hover:underline mt-2 inline-block">Practice Module 1 →</a>
                 </div>
                 <div class="bg-slate-800/70 p-4 rounded-xl">
                     <div class="text-emerald-300 font-bold">2. Atomic Structure</div>
-                    <div id="resMod2" class="text-xl font-extrabold mt-1">0 / 10</div>
+                    <div id="resMod2" class="text-xl font-extrabold mt-1">0 / 7</div>
                     <a href="atoms.html" class="text-amber-300 hover:underline mt-2 inline-block">Practice Module 2 →</a>
                 </div>
                 <div class="bg-slate-800/70 p-4 rounded-xl">
                     <div class="text-purple-300 font-bold">3. Electrons & Trends</div>
-                    <div id="resMod3" class="text-xl font-extrabold mt-1">0 / 10</div>
+                    <div id="resMod3" class="text-xl font-extrabold mt-1">0 / 6</div>
                     <a href="electrons.html" class="text-amber-300 hover:underline mt-2 inline-block">Practice Module 3 →</a>
                 </div>
-                <div class="bg-slate-800/70 p-4 rounded-xl">
-                    <div class="text-amber-300 font-bold">4. Nomenclature</div>
-                    <div id="resMod4" class="text-xl font-extrabold mt-1">0 / 10</div>
+                <div class="bg-slate-800/70 p-4 rounded-xl border border-amber-500/40">
+                    <div class="text-amber-300 font-bold">4. Nomenclature (50%)</div>
+                    <div id="resMod4" class="text-xl font-extrabold mt-1">0 / 20</div>
                     <a href="nomenclature.html" class="text-amber-300 hover:underline mt-2 inline-block">Practice Module 4 →</a>
                 </div>
             </div>
         </div>
 
-        <!-- Socratic Review List (Shows Missed Questions + Clues WITHOUT Spoiling Answers) -->
+        <!-- On-Screen Review Summary -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
                 <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">Guided Review of Missed & Unanswered Questions</h2>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">To protect your learning process, the answer key is hidden. Use each Socratic clue and link to re-solve the concept!</p>
+                    <h2 class="text-xl font-extrabold text-slate-900">Complete Question-by-Question Review</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Review your selections, compare them with the correct answers, and note the topics marked for review. Download the Letter PDF above for a printable study sheet.</p>
                 </div>
-                <button onclick="location.reload()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs shrink-0">
-                    <i class="fa-solid fa-rotate-right mr-1.5"></i>Generate New 40-Question Exam
-                </button>
             </div>
             <div id="diagnosticList" class="space-y-4"></div>
         </div>
@@ -257,84 +280,87 @@
     </div>
 
     <script>
-        // Question Bank: 15 items per module (60 total), 10 randomly sampled per module = 40-question exam
+        // Filtered & Rebalanced Question Bank:
+        // - Removed: Accuracy & Precision, Kinetic Theory / Phase States, Average Atomic Mass, and Noble Gas Notation
+        // - Expanded Nomenclature to 25+ questions so 20 Nomenclature items (50% of the 40-question exam) are drawn every attempt!
         const questionBank = {
             1: [
-                { rule: "SI Units", link: "matter.html", q: "A reaction vessel is maintained at 410 K. What physical quantity does this SI measurement represent?", opts: ["Heat energy", "Thermodynamic temperature", "Amount of substance", "Pressure"], ans: 1, hint: "Kelvin (K) is the SI base unit for temperature, whereas Joules measure heat energy." },
-                { rule: "SI Units", link: "matter.html", q: "A chemist measures 0.450 mol of sodium chloride for a synthesis. What does 'mol' measure?", opts: ["Mass in grams", "Amount of substance", "Solution volume", "Density"], ans: 1, hint: "The mole (mol) is the SI base unit for amount of substance." },
-                { rule: "Accuracy & Precision", link: "matter.html", q: "True mass = 200.00 g.\nScale A: 199.99 g, 200.01 g, 200.00 g | Scale B: 185.40 g, 185.42 g, 185.39 g.\nEvaluate both scales:", opts: ["Both are accurate and precise", "Scale A is accurate & precise; Scale B is precise only", "Scale B is accurate only", "Neither scale is precise"], ans: 1, hint: "Check how tightly grouped Scale B's numbers are (precision) vs. how close they are to 200.00 g (accuracy)." },
-                { rule: "Accuracy & Precision", link: "matter.html", q: "True boiling point = 100.0 °C.\nSensor 1: 92.5 °C, 108.1 °C, 99.4 °C | Sensor 2: 100.0 °C, 100.1 °C, 99.9 °C.\nWhich statement is best?", opts: ["Sensor 1 is neither accurate nor precise; Sensor 2 is both accurate and precise", "Both sensors are precise", "Sensor 1 is precise only", "Neither sensor is accurate"], ans: 0, hint: "Sensor 1 swings by over 15 °C (low precision and unreliable individual readings)." },
-                { rule: "Classification of Matter", link: "matter.html", q: "Pure glucose (C₆H₁₂O₆) always contains carbon, hydrogen, and oxygen chemically bonded in a 6:12:6 ratio. Glucose is a:", opts: ["Element", "Compound", "Homogeneous mixture", "Heterogeneous mixture"], ans: 1, hint: "Two or more different elements chemically bonded in a fixed ratio form a compound." },
+                { rule: "SI Base Units", link: "matter.html", q: "A reaction vessel is maintained at 410 K. What physical quantity does this SI measurement represent?", opts: ["Heat energy", "Thermodynamic temperature", "Amount of substance", "Pressure"], ans: 1, hint: "Kelvin (K) is the SI base unit for temperature, whereas Joules measure heat energy." },
+                { rule: "SI Base Units", link: "matter.html", q: "A chemist measures 0.450 mol of sodium chloride for a synthesis. What does 'mol' measure?", opts: ["Mass in grams", "Amount of substance", "Solution volume", "Density"], ans: 1, hint: "The mole (mol) is the SI base unit for amount of substance." },
+                { rule: "Classification of Matter", link: "matter.html", q: "Pure glucose (C6H12O6) always contains carbon, hydrogen, and oxygen chemically bonded in a 6:12:6 ratio. Glucose is a:", opts: ["Element", "Compound", "Homogeneous mixture", "Heterogeneous mixture"], ans: 1, hint: "Two or more different elements chemically bonded in a fixed ratio form a compound." },
                 { rule: "Classification of Matter", link: "matter.html", q: "Brass is made by physically blending copper and zinc in varying ratios to create a uniform single-phase solid. Brass is classified as a:", opts: ["Compound", "Element", "Homogeneous mixture", "Heterogeneous mixture"], ans: 2, hint: "Alloys have variable composition (physically mixed) and look completely uniform throughout." },
                 { rule: "Classification of Matter", link: "matter.html", q: "Sand stirred into a beaker of water settles to the bottom, showing two distinct visible phases. This is a:", opts: ["Homogeneous mixture", "Heterogeneous mixture", "Compound", "Element"], ans: 1, hint: "Visible boundaries or layers between components indicate a heterogeneous mixture." },
                 { rule: "Separation Techniques", link: "matter.html", q: "Which separation method separates a mixture of miscible liquids (like methanol at 65 °C and water at 100 °C) based on boiling points?", opts: ["Filtration", "Distillation", "Decantation", "Magnetism"], ans: 1, hint: "Heating liquids to vaporize and condense the lower-boiling component first is distillation." },
                 { rule: "Separation Techniques", link: "matter.html", q: "Pouring off a top layer of oil from a denser bottom layer of water in a separatory funnel is known as:", opts: ["Chromatography", "Filtration", "Decantation", "Sublimation"], ans: 2, hint: "Separating immiscible liquids of different densities without boiling or filtering is decantation." },
-                { rule: "Intensive vs. Extensive", link: "matter.html", q: "The boiling point of pure ethanol is 78.4 °C regardless of whether you heat 10 mL or 10 L. Boiling point is an:", opts: ["Extensive property", "Intensive property", "Chemical property", "Extrinsic variable"], ans: 1, hint: "Properties that do NOT depend on sample amount are intensive." },
-                { rule: "Intensive vs. Extensive", link: "matter.html", q: "A 500 g block of aluminum occupies twice the volume of a 250 g block. Mass and volume are:", opts: ["Intensive properties", "Extensive properties", "Chemical properties", "Nuclear properties"], ans: 1, hint: "Properties that scale directly with the quantity of matter are extensive." },
-                { rule: "Physical vs. Chemical", link: "matter.html", q: "Silver tarnishes when it reacts with sulfur compounds in air to form black silver sulfide (Ag₂S). Tarnishing is a:", opts: ["Physical change", "Chemical change", "Phase change", "Physical property"], ans: 1, hint: "A brand-new chemical compound (Ag₂S) is produced." },
-                { rule: "Phase Transitions", link: "matter.html", q: "Water vapor in cold clouds turns directly into solid snow crystals without becoming liquid water first. This process is:", opts: ["Sublimation", "Deposition", "Condensation", "Solidification"], ans: 1, hint: "Gas → Solid directly is deposition (the reverse of sublimation)." },
-                { rule: "Conservation of Mass", link: "matter.html", q: "In the reaction: 2Mg + O₂ → 2MgO, 48 g of Mg reacts completely with 32 g of O₂. What mass of MgO is formed?", opts: ["16 g", "80 g", "64 g", "96 g"], ans: 1, hint: "By Lavoisier's Law, Mass(Reactants) = Mass(Products). Add 48 g + 32 g." },
-                { rule: "Conservation of Mass", link: "matter.html", q: "When 100 g of CaCO₃ decomposes (CaCO₃ → CaO + CO₂) to yield 56 g of CaO, how much CO₂ is produced?", opts: ["156 g", "44 g", "56 g", "50 g"], ans: 1, hint: "Subtract the solid product mass (56 g) from the starting reactant mass (100 g)." }
+                { rule: "Intensive vs. Extensive Properties", link: "matter.html", q: "The boiling point of pure ethanol is 78.4 °C regardless of whether you heat 10 mL or 10 L. Boiling point is an:", opts: ["Extensive property", "Intensive property", "Chemical property", "Extrinsic variable"], ans: 1, hint: "Properties that do NOT depend on sample amount are intensive." },
+                { rule: "Intensive vs. Extensive Properties", link: "matter.html", q: "A 500 g block of aluminum occupies twice the volume of a 250 g block. Mass and volume are:", opts: ["Intensive properties", "Extensive properties", "Chemical properties", "Nuclear properties"], ans: 1, hint: "Properties that scale directly with the quantity of matter are extensive." },
+                { rule: "Physical vs. Chemical Changes", link: "matter.html", q: "Silver tarnishes when it reacts with sulfur compounds in air to form black silver sulfide (Ag2S). Tarnishing is a:", opts: ["Physical change", "Chemical change", "Phase change", "Physical property"], ans: 1, hint: "A brand-new chemical compound (Ag2S) is produced." },
+                { rule: "Law of Conservation of Mass", link: "matter.html", q: "In the reaction: 2Mg + O2 -> 2MgO, 48 g of Mg reacts completely with 32 g of O2. What mass of MgO is formed?", opts: ["16 g", "80 g", "64 g", "96 g"], ans: 1, hint: "By Lavoisier's Law, Mass(Reactants) = Mass(Products). Add 48 g + 32 g." },
+                { rule: "Law of Conservation of Mass", link: "matter.html", q: "When 100 g of CaCO3 decomposes (CaCO3 -> CaO + CO2) to yield 56 g of CaO, how much CO2 is produced?", opts: ["156 g", "44 g", "56 g", "50 g"], ans: 1, hint: "Subtract the solid product mass (56 g) from the starting reactant mass (100 g)." }
             ],
             2: [
-                { rule: "Atomic Models", link: "atoms.html", q: "Which scientist discovered the dense, positively charged atomic nucleus using the alpha-particle gold foil experiment?", opts: ["J.J. Thomson", "Ernest Rutherford", "John Dalton", "Niels Bohr"], ans: 1, hint: "Alpha particles bouncing off a tiny dense center was Rutherford's 1911 discovery." },
-                { rule: "Atomic Models", link: "atoms.html", q: "The 'plum-pudding' model—proposing negatively charged electrons embedded inside a positive sphere—was developed by:", opts: ["J.J. Thomson", "John Dalton", "Ernest Rutherford", "James Chadwick"], ans: 0, hint: "Thomson discovered the electron via cathode rays and proposed the plum-pudding model." },
-                { rule: "Electrons in Ions", link: "atoms.html", q: "How many electrons are contained in a sulfide ion, S²⁻? (Atomic number of Sulfur = 16)", opts: ["14", "16", "18", "32"], ans: 2, hint: "A 2⁻ anion has gained 2 extra electrons beyond its neutral count of 16." },
-                { rule: "Electrons in Ions", link: "atoms.html", q: "How many electrons are present in an aluminum cation, Al³⁺? (Atomic number of Al = 13)", opts: ["10", "13", "16", "27"], ans: 0, hint: "A 3⁺ charge means the neutral atom (13 e⁻) lost 3 electrons." },
-                { rule: "Electrons in Ions", link: "atoms.html", q: "Determine the number of electrons in a nitride ion, N³⁻. (Atomic number of N = 7)", opts: ["4", "7", "10", "14"], ans: 2, hint: "Add 3 gained electrons to Nitrogen's atomic number (7)." },
-                { rule: "Neutrons in Isotopes", link: "atoms.html", q: "How many neutrons are in an atom of Carbon-14? (Atomic number of C = 6)", opts: ["6", "7", "8", "14"], ans: 2, hint: "Neutrons = Mass Number (14) − Atomic Number (6)." },
+                { rule: "Historical Atomic Models", link: "atoms.html", q: "Which scientist discovered the dense, positively charged atomic nucleus using the alpha-particle gold foil experiment?", opts: ["J.J. Thomson", "Ernest Rutherford", "John Dalton", "Niels Bohr"], ans: 1, hint: "Alpha particles bouncing off a tiny dense center was Rutherford's 1911 discovery." },
+                { rule: "Historical Atomic Models", link: "atoms.html", q: "The 'plum-pudding' model—proposing negatively charged electrons embedded inside a positive sphere—was developed by:", opts: ["J.J. Thomson", "John Dalton", "Ernest Rutherford", "James Chadwick"], ans: 0, hint: "Thomson discovered the electron via cathode rays and proposed the plum-pudding model." },
+                { rule: "Electrons in Ions", link: "atoms.html", q: "How many electrons are contained in a sulfide ion, S^2-? (Atomic number of Sulfur = 16)", opts: ["14", "16", "18", "32"], ans: 2, hint: "A 2- anion has gained 2 extra electrons beyond its neutral count of 16." },
+                { rule: "Electrons in Ions", link: "atoms.html", q: "How many electrons are present in an aluminum cation, Al^3+? (Atomic number of Al = 13)", opts: ["10", "13", "16", "27"], ans: 0, hint: "A 3+ charge means the neutral atom (13 e-) lost 3 electrons." },
+                { rule: "Electrons in Ions", link: "atoms.html", q: "Determine the number of electrons in a nitride ion, N^3-. (Atomic number of N = 7)", opts: ["4", "7", "10", "14"], ans: 2, hint: "Add 3 gained electrons to Nitrogen's atomic number (7)." },
+                { rule: "Neutrons in Isotopes", link: "atoms.html", q: "How many neutrons are in an atom of Carbon-14? (Atomic number of C = 6)", opts: ["6", "7", "8", "14"], ans: 2, hint: "Neutrons = Mass Number (14) - Atomic Number (6)." },
                 { rule: "Neutrons in Isotopes", link: "atoms.html", q: "Calculate the number of neutrons in an isotope of Cobalt-60. (Atomic number of Co = 27)", opts: ["27", "32", "33", "60"], ans: 2, hint: "Subtract Cobalt's proton count (27) from its mass number (60)." },
                 { rule: "Neutrons in Isotopes", link: "atoms.html", q: "How many neutrons exist in Uranium-238? (Atomic number of U = 92)", opts: ["92", "146", "238", "330"], ans: 1, hint: "Subtract Z = 92 from A = 238." },
-                { rule: "Mass Number", link: "atoms.html", q: "What is the mass number of a Zinc atom (Z = 30) that contains 38 neutrons?", opts: ["30", "38", "65", "68"], ans: 3, hint: "Mass Number (A) = Protons (30) + Neutrons (38)." },
-                { rule: "Mass Number", link: "atoms.html", q: "An atom of Silver (Z = 47) contains 62 neutrons. What is its mass number?", opts: ["107", "108", "109", "15"], ans: 2, hint: "Sum the protons (47) and neutrons (62)." },
-                { rule: "Nuclide Notation", link: "atoms.html", q: "How many protons, neutrons, and electrons are in ⁵⁶₂₆Fe²⁺?", opts: ["26 p⁺, 30 n⁰, 24 e⁻", "26 p⁺, 56 n⁰, 26 e⁻", "30 p⁺, 26 n⁰, 24 e⁻", "26 p⁺, 30 n⁰, 28 e⁻"], ans: 0, hint: "Bottom = protons (26); Top − Bottom = neutrons (30); 2⁺ means 26 − 2 = 24 electrons." },
-                { rule: "Average Atomic Mass", link: "atoms.html", q: "Boron has B-10 (10.01 amu, 19.90%) and B-11 (11.01 amu, 80.10%). Calculate its average atomic mass (4 sig figs):", opts: ["10.81 amu", "10.51 amu", "10.21 amu", "11.00 amu"], ans: 0, hint: "Compute (10.01 × 0.1990) + (11.01 × 0.8010)." },
-                { rule: "Average Atomic Mass", link: "atoms.html", q: "Chlorine has Cl-35 (34.97 amu, 75.78%) and Cl-37 (36.97 amu, 24.22%). Find its average atomic mass (4 sig figs):", opts: ["35.97 amu", "35.45 amu", "36.49 amu", "35.00 amu"], ans: 1, hint: "Compute (34.97 × 0.7578) + (36.97 × 0.2422)." },
-                { rule: "Average Atomic Mass", link: "atoms.html", q: "Element Q has Q-50 (49.95 amu, 15.00%), Q-52 (51.94 amu, 65.00%), and Q-54 (53.94 amu, 20.00%). Find its average atomic mass (4 sig figs):", opts: ["51.94 amu", "52.04 amu", "51.50 amu", "52.64 amu"], ans: 1, hint: "Multiply each mass by its fractional abundance (0.15, 0.65, 0.20) and add." },
-                { rule: "Average Atomic Mass", link: "atoms.html", q: "Magnesium has Mg-24 (23.99 amu, 78.99%), Mg-25 (24.99 amu, 10.00%), and Mg-26 (25.98 amu, 11.01%). Find its average atomic mass (4 sig figs):", opts: ["24.99 amu", "24.31 amu", "24.65 amu", "25.40 amu"], ans: 1, hint: "Weight each isotope mass by 0.7899, 0.1000, and 0.1101 respectively." }
+                { rule: "Mass Number Calculation", link: "atoms.html", q: "What is the mass number of a Zinc atom (Z = 30) that contains 38 neutrons?", opts: ["30", "38", "65", "68"], ans: 3, hint: "Mass Number (A) = Protons (30) + Neutrons (38)." },
+                { rule: "Mass Number Calculation", link: "atoms.html", q: "An atom of Silver (Z = 47) contains 62 neutrons. What is its mass number?", opts: ["107", "108", "109", "15"], ans: 2, hint: "Sum the protons (47) and neutrons (62)." },
+                { rule: "Nuclide Notation", link: "atoms.html", q: "How many protons, neutrons, and electrons are in Fe-56 with a 2+ charge (Z = 26)?", opts: ["26 p+, 30 n0, 24 e-", "26 p+, 56 n0, 26 e-", "30 p+, 26 n0, 24 e-", "26 p+, 30 n0, 28 e-"], ans: 0, hint: "Z = protons (26); Mass - Z = neutrons (30); 2+ means 26 - 2 = 24 electrons." }
             ],
             3: [
-                { rule: "Full Electron Config", link: "electrons.html", q: "Which full electron configuration represents Arsenic (As, Z = 33)?", opts: ["1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p³", "1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁴", "1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁵", "1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 4d¹⁰ 4p³"], ans: 0, hint: "Sum the exponents to equal 33, making sure 4s² fills before 3d¹⁰." },
-                { rule: "Full Electron Config", link: "electrons.html", q: "Select the ground-state electron configuration for Titanium (Ti, Z = 22):", opts: ["1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d²", "1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁴", "1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 4p²", "1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁴"], ans: 0, hint: "After 3p⁶ (18 electrons), 4s² fills next (20), followed by 3d² (22)." },
-                { rule: "Noble Gas Notation", link: "electrons.html", q: "Choose the correct noble gas notation for Sulfur (S, Z = 16):", opts: ["[Ne] 3s² 3p⁴", "[Ne] 2s² 2p⁴", "[Ar] 3s² 3p⁴", "[Ne] 3s² 3d⁴"], ans: 0, hint: "[Ne] replaces 10 electrons (up to 2p⁶), so continue at 3s² 3p⁴." },
-                { rule: "Noble Gas Notation", link: "electrons.html", q: "What is the noble gas shorthand configuration for Zinc (Zn, Z = 30)?", opts: ["[Ar] 4s² 3d⁸", "[Ar] 4s² 3d¹⁰", "[Kr] 4s² 3d¹⁰", "[Ne] 3s² 3p⁶ 3d¹⁰"], ans: 1, hint: "[Ar] = 18 electrons. Add 4s² (20) + 3d¹⁰ (30)." },
-                { rule: "Element from Config", link: "electrons.html", q: "Identify the neutral element with configuration: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s²", opts: ["Rubidium (Z=37)", "Strontium (Z=38)", "Yttrium (Z=39)", "Barium (Z=56)"], ans: 1, hint: "Sum all superscripts: 2+2+6+2+6+2+10+6+2 = 38." },
-                { rule: "Element from Config", link: "electrons.html", q: "Which neutral element has the configuration: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁶?", opts: ["Chromium (Z=24)", "Manganese (Z=25)", "Iron (Z=26)", "Cobalt (Z=27)"], ans: 2, hint: "18 electrons through 3p⁶ + 2 (4s²) + 6 (3d⁶) = 26." },
-                { rule: "Element from Noble Gas", link: "electrons.html", q: "Which neutral element has the noble gas notation: [Ar] 4s² 3d⁷?", opts: ["Iron (Z=26)", "Cobalt (Z=27)", "Nickel (Z=28)", "Rhodium (Z=45)"], ans: 1, hint: "[Ar] is 18; 18 + 2 + 7 = 27." },
-                { rule: "Element from Noble Gas", link: "electrons.html", q: "Identify the element represented by: [Kr] 5s² 4d¹⁰ 5p⁵", opts: ["Bromine (Z=35)", "Tellurium (Z=52)", "Iodine (Z=53)", "Xenon (Z=54)"], ans: 2, hint: "[Kr] is 36; 36 + 2 + 10 + 5 = 53." },
-                { rule: "Pauli Exclusion", link: "electrons.html", q: "Which orbital diagram for Carbon (6e⁻) violates the Pauli Exclusion Principle?\n1s | 2s | 2p", opts: ["[↑↓] | [↑↓] | [↑ ][↑ ][  ]", "[↑↑] | [↑↓] | [↑ ][↑ ][  ]", "[↑↓] | [↑↓] | [↑↓][  ][  ]", "[↑↓] | [↑ ][↑↓] | [↑ ][  ][  ]"], ans: 1, hint: "Pauli's principle forbids two arrows pointing in the same direction (↑↑) inside one box." },
-                { rule: "Pauli Exclusion", link: "electrons.html", q: "Which orbital representation for Oxygen (8e⁻) breaks the Pauli Exclusion Principle?", opts: ["1s:[↑↓] 2s:[↑↓] 2p:[↑↓][↑ ][↑ ]", "1s:[↑↓] 2s:[↓↓] 2p:[↑↓][↑ ][↑ ]", "1s:[↑↓] 2s:[↑↓] 2p:[↑↓][↑↓][  ]", "1s:[↑↓] 2s:[↑ ] 2p:[↑↓][↑↓][↑ ]"], ans: 1, hint: "Check the 2s box: two down-spins (↓↓) in the same orbital violates Pauli." },
-                { rule: "Hund's Rule", link: "electrons.html", q: "Nitrogen (7e⁻) is drawn as: 1s:[↑↓] 2s:[↑↓] 2p:[↑↓][↑ ][  ]. Which rule is violated?", opts: ["Pauli Exclusion Principle", "Hund's Rule", "Aufbau Principle", "Octet Rule"], ans: 1, hint: "Hund's Rule requires placing one electron in each of the three 2p boxes before pairing." },
-                { rule: "Electronegativity", link: "electrons.html", q: "Which set of elements is arranged in INCREASING order of electronegativity (lowest to highest)?", opts: ["K, Ca, Ga, Br", "Br, Ga, Ca, K", "F, O, N, C", "Cl, Br, I, At"], ans: 0, hint: "Electronegativity increases moving left-to-right across Period 4 (from K toward Br)." },
-                { rule: "Electronegativity", link: "electrons.html", q: "Select the set ordered by DECREASING electronegativity (highest to lowest):", opts: ["Li, Na, K, Rb", "O, S, Se, Te", "B, C, N, O", "Cs, Ba, Hf, W"], ans: 1, hint: "Moving down Group 16 from Oxygen to Tellurium decreases electronegativity." },
-                { rule: "Atomic Radius", link: "electrons.html", q: "Which set of elements is arranged in INCREASING order of atomic radius (smallest to largest)?", opts: ["Be, Mg, Ca, Sr", "Sr, Ca, Mg, Be", "Na, Mg, Al, Si", "K, Ca, Ga, Br"], ans: 0, hint: "Moving down Group 2 adds energy shells, increasing atomic radius." },
-                { rule: "Atomic Radius", link: "electrons.html", q: "Select the set ordered by DECREASING atomic radius (largest to smallest):", opts: ["F, Cl, Br, I", "Na, Mg, Al, Si", "Si, Al, Mg, Na", "Ne, Ar, Kr, Xe"], ans: 1, hint: "Moving left-to-right across Period 3 pulls the 3rd shell closer, decreasing atomic radius." }
+                { rule: "Full Electron Configuration", link: "electrons.html", q: "Which full electron configuration represents Arsenic (As, Z = 33)?", opts: ["1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p3", "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p4", "1s2 2s2 2p6 3s2 3p6 3d10 4s2 4p5", "1s2 2s2 2p6 3s2 3p6 4s2 4d10 4p3"], ans: 0, hint: "Sum the exponents to equal 33, making sure 4s2 fills before 3d10." },
+                { rule: "Full Electron Configuration", link: "electrons.html", q: "Select the ground-state electron configuration for Titanium (Ti, Z = 22):", opts: ["1s2 2s2 2p6 3s2 3p6 4s2 3d2", "1s2 2s2 2p6 3s2 3p6 3d4", "1s2 2s2 2p6 3s2 3p6 4s2 4p2", "1s2 2s2 2p6 3s2 3p6 4s2 3d4"], ans: 0, hint: "After 3p6 (18 electrons), 4s2 fills next (20), followed by 3d2 (22)." },
+                { rule: "Element from Electron Configuration", link: "electrons.html", q: "Identify the neutral element with configuration: 1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2", opts: ["Rubidium (Z=37)", "Strontium (Z=38)", "Yttrium (Z=39)", "Barium (Z=56)"], ans: 1, hint: "Sum all superscripts: 2+2+6+2+6+2+10+6+2 = 38." },
+                { rule: "Element from Electron Configuration", link: "electrons.html", q: "Which neutral element has the configuration: 1s2 2s2 2p6 3s2 3p6 4s2 3d6?", opts: ["Chromium (Z=24)", "Manganese (Z=25)", "Iron (Z=26)", "Cobalt (Z=27)"], ans: 2, hint: "18 electrons through 3p6 + 2 (4s2) + 6 (3d6) = 26." },
+                { rule: "Pauli Exclusion Principle", link: "electrons.html", q: "Which orbital diagram for Carbon (6e-) violates the Pauli Exclusion Principle?\n1s | 2s | 2p", opts: ["[up-down] | [up-down] | [up][up][  ]", "[up-up] | [up-down] | [up][up][  ]", "[up-down] | [up-down] | [up-down][  ][  ]", "[up-down] | [up][up-down] | [up][  ][  ]"], ans: 1, hint: "Pauli's principle forbids two electrons with identical parallel spins ([up-up]) inside one orbital box." },
+                { rule: "Hund's Rule", link: "electrons.html", q: "Nitrogen (7e-) is drawn with 1s full, 2s full, and 2p as: [up-down][up][  ]. Which rule is violated?", opts: ["Pauli Exclusion Principle", "Hund's Rule", "Aufbau Principle", "Octet Rule"], ans: 1, hint: "Hund's Rule requires placing one electron in each of the three 2p boxes before pairing." },
+                { rule: "Periodic Trend: Electronegativity", link: "electrons.html", q: "Which set of elements is arranged in INCREASING order of electronegativity (lowest to highest)?", opts: ["K, Ca, Ga, Br", "Br, Ga, Ca, K", "F, O, N, C", "Cl, Br, I, At"], ans: 0, hint: "Electronegativity increases moving left-to-right across Period 4 (from K toward Br)." },
+                { rule: "Periodic Trend: Electronegativity", link: "electrons.html", q: "Select the set ordered by DECREASING electronegativity (highest to lowest):", opts: ["Li, Na, K, Rb", "O, S, Se, Te", "B, C, N, O", "Cs, Ba, Hf, W"], ans: 1, hint: "Moving down Group 16 from Oxygen to Tellurium decreases electronegativity." },
+                { rule: "Periodic Trend: Atomic Radius", link: "electrons.html", q: "Which set of elements is arranged in INCREASING order of atomic radius (smallest to largest)?", opts: ["Be, Mg, Ca, Sr", "Sr, Ca, Mg, Be", "Na, Mg, Al, Si", "K, Ca, Ga, Br"], ans: 0, hint: "Moving down Group 2 adds energy shells, increasing atomic radius." },
+                { rule: "Periodic Trend: Atomic Radius", link: "electrons.html", q: "Select the set ordered by DECREASING atomic radius (largest to smallest):", opts: ["F, Cl, Br, I", "Na, Mg, Al, Si", "Si, Al, Mg, Na", "Ne, Ar, Kr, Xe"], ans: 1, hint: "Moving left-to-right across Period 3 pulls the 3rd shell closer, decreasing atomic radius." }
             ],
             4: [
-                { rule: "Compound Types", link: "nomenclature.html", q: "What type of compound is H₃PO₄?", opts: ["Binary covalent compound", "Binary ionic compound", "Polyatomic ionic compound", "Oxyacid"], ans: 3, hint: "Compounds starting with H combined with a polyatomic oxyanion (PO₄³⁻) are oxyacids." },
-                { rule: "Compound Types", link: "nomenclature.html", q: "How is K₂SO₄ classified?", opts: ["Binary covalent compound", "Binary ionic compound", "Polyatomic ionic compound", "Oxyacid"], ans: 2, hint: "A metal cation (K⁺) combined with a polyatomic anion (SO₄²⁻) is a polyatomic ionic compound." },
-                { rule: "Binary Covalent", link: "nomenclature.html", q: "Choose the correct name for N₂O₄:", opts: ["Nitrogen tetroxide", "Dinitrogen tetroxide", "Dinitride tetroxide", "Nitrogen (IV) oxide"], ans: 1, hint: "Two nonmetals use Greek prefixes (di- = 2, tetra- = 4) and end in '-ide'." },
-                { rule: "Binary Covalent", link: "nomenclature.html", q: "What is the systematic name of CCl₄?", opts: ["Monocarbon tetrachloride", "Carbon tetrachloride", "Carbon chloride", "Carbon (IV) chloride"], ans: 1, hint: "Never put 'mono-' on the first element; use 'tetra-' for the 4 chlorines." },
-                { rule: "Binary Covalent", link: "nomenclature.html", q: "Choose the formula for Tetraphosphorus decoxide:", opts: ["P₄O₁₀", "P₁₀O₄", "P₂O₅", "PO₄"], ans: 0, hint: "Translate the prefixes directly: tetra- = 4 (P), deca- = 10 (O)." },
-                { rule: "Type I Ionic", link: "nomenclature.html", q: "Choose the formula for Barium nitride:", opts: ["BaN", "Ba₂N₃", "Ba₃N₂", "Ba(NO₃)₂"], ans: 2, hint: "Ba is +2 and N is -3; crisscross the charges to get Ba₃N₂." },
-                { rule: "Type I Ionic", link: "nomenclature.html", q: "What is the correct name for K₂S?", opts: ["Dipotassium monosulfide", "Potassium (I) sulfide", "Potassium sulfide", "Potassium sulfate"], ans: 2, hint: "Potassium is a Type I metal (fixed +1), so no Roman numerals or Greek prefixes are used." },
-                { rule: "Type II Ionic", link: "nomenclature.html", q: "Choose the correct name for PbO₂:", opts: ["Lead (II) oxide", "Lead (IV) oxide", "Lead dioxide", "Dilead monoxide"], ans: 1, hint: "Two O²⁻ ions give -4 total charge, so Lead must be +4 → Lead (IV) oxide." },
-                { rule: "Type II Ionic", link: "nomenclature.html", q: "What is the chemical formula for Chromium(III) sulfide?", opts: ["Cr₃S₂", "Cr₂S₃", "CrS₃", "Cr₃(SO₄)₂"], ans: 1, hint: "Cr is +3 and S is -2; crisscrossing gives Cr₂S₃." },
-                { rule: "Type II Ionic", link: "nomenclature.html", q: "Choose the correct name for Cu₃N:", opts: ["Copper (I) nitride", "Copper (III) nitride", "Tricopper mononitride", "Copper (II) nitride"], ans: 0, hint: "Nitride is N³⁻ (-3). Three copper ions balance -3, so each copper is +1." },
-                { rule: "Polyatomic Ionic", link: "nomenclature.html", q: "Choose the formula for Iron(II) phosphate:", opts: ["FePO₄", "Fe₂(PO₄)₃", "Fe₃(PO₄)₂", "Fe₃P₂"], ans: 2, hint: "Fe²⁺ (+2) and PO₄³⁻ (-3) crisscross to Fe₃(PO₄)₂." },
-                { rule: "Polyatomic Ionic", link: "nomenclature.html", q: "Choose the formula for Ammonium sulfate:", opts: ["NH₄SO₄", "(NH₄)₂SO₄", "NH₄(SO₄)₂", "(NH₄)₂SO₃"], ans: 1, hint: "NH₄⁺ (+1) and SO₄²⁻ (-2) require two ammonium groups in parentheses." },
+                { rule: "Compound Classification", link: "nomenclature.html", q: "What type of compound is H3PO4?", opts: ["Binary covalent compound", "Binary ionic compound", "Polyatomic ionic compound", "Oxyacid"], ans: 3, hint: "Compounds starting with H combined with a polyatomic oxyanion (PO4^3-) are oxyacids." },
+                { rule: "Compound Classification", link: "nomenclature.html", q: "How is K2SO4 classified?", opts: ["Binary covalent compound", "Binary ionic compound", "Polyatomic ionic compound", "Oxyacid"], ans: 2, hint: "A metal cation (K+) combined with a polyatomic anion (SO4^2-) is a polyatomic ionic compound." },
+                { rule: "Compound Classification", link: "nomenclature.html", q: "What type of compound is CS2?", opts: ["Binary covalent compound", "Binary ionic compound", "Polyatomic ionic compound", "Oxyacid"], ans: 0, hint: "Two nonmetals (Carbon and Sulfur) form a binary covalent compound." },
+                { rule: "Binary Covalent Naming", link: "nomenclature.html", q: "Choose the correct name for N2O4:", opts: ["Nitrogen tetroxide", "Dinitrogen tetroxide", "Dinitride tetroxide", "Nitrogen (IV) oxide"], ans: 1, hint: "Two nonmetals use Greek prefixes (di- = 2, tetra- = 4) and end in '-ide'." },
+                { rule: "Binary Covalent Naming", link: "nomenclature.html", q: "What is the systematic name of CCl4?", opts: ["Monocarbon tetrachloride", "Carbon tetrachloride", "Carbon chloride", "Carbon (IV) chloride"], ans: 1, hint: "Never put 'mono-' on the first element; use 'tetra-' for the 4 chlorines." },
+                { rule: "Binary Covalent Naming", link: "nomenclature.html", q: "Choose the name of Cl2O7:", opts: ["Dichlorine heptoxide", "Chlorine heptoxide", "Dichloride heptoxide", "Dichlorine hexoxide"], ans: 0, hint: "Use 'di-' for 2 chlorines and 'hepta-' for 7 oxygens." },
+                { rule: "Binary Covalent Formulas", link: "nomenclature.html", q: "Choose the formula for Tetraphosphorus decoxide:", opts: ["P4O10", "P10O4", "P2O5", "PO4"], ans: 0, hint: "Translate the prefixes directly: tetra- = 4 (P), deca- = 10 (O)." },
+                { rule: "Binary Covalent Formulas", link: "nomenclature.html", q: "What is the chemical formula for Iodine heptafluoride?", opts: ["IF7", "I7F", "IF6", "IF5"], ans: 0, hint: "1 iodine (no mono- prefix) and 7 fluorines (hepta-)." },
+                { rule: "Type I Ionic Formulas", link: "nomenclature.html", q: "Choose the formula for Barium nitride:", opts: ["BaN", "Ba2N3", "Ba3N2", "Ba(NO3)2"], ans: 2, hint: "Ba is +2 and N is -3; crisscross the charges to get Ba3N2." },
+                { rule: "Type I Ionic Formulas", link: "nomenclature.html", q: "Choose the formula for Aluminum oxide:", opts: ["AlO", "Al3O2", "Al2O3", "Al(OH)3"], ans: 2, hint: "Al is +3 and O is -2; crisscross charges to get Al2O3." },
+                { rule: "Type I Ionic Naming", link: "nomenclature.html", q: "What is the correct name for K2S?", opts: ["Dipotassium monosulfide", "Potassium (I) sulfide", "Potassium sulfide", "Potassium sulfate"], ans: 2, hint: "Potassium is a Type I metal (fixed +1), so no Roman numerals or Greek prefixes are used." },
+                { rule: "Type I Ionic Naming", link: "nomenclature.html", q: "What is the correct name for Sr3P2?", opts: ["Tristrontium diphosphide", "Strontium (II) phosphide", "Strontium phosphide", "Strontium phosphate"], ans: 2, hint: "Strontium is in Group 2 (Type I), and monatomic P^3- is phosphide." },
+                { rule: "Type II Ionic Naming", link: "nomenclature.html", q: "Choose the correct name for PbO2:", opts: ["Lead (II) oxide", "Lead (IV) oxide", "Lead dioxide", "Dilead monoxide"], ans: 1, hint: "Two O^2- ions give -4 total charge, so Lead must be +4 -> Lead (IV) oxide." },
+                { rule: "Type II Ionic Formulas", link: "nomenclature.html", q: "What is the chemical formula for Chromium(III) sulfide?", opts: ["Cr3S2", "Cr2S3", "CrS3", "Cr3(SO4)2"], ans: 1, hint: "Cr is +3 and S is -2; crisscrossing gives Cr2S3." },
+                { rule: "Type II Ionic Naming", link: "nomenclature.html", q: "Choose the correct name for Cu3N:", opts: ["Copper (I) nitride", "Copper (III) nitride", "Tricopper mononitride", "Copper (II) nitride"], ans: 0, hint: "Nitride is N^3- (-3). Three copper ions balance -3, so each copper is +1." },
+                { rule: "Type II Ionic Formulas", link: "nomenclature.html", q: "What is the formula for Tin(II) fluoride?", opts: ["Sn2F", "SnF2", "SnF4", "TiF2"], ans: 1, hint: "Tin(II) is Sn^2+ and fluoride is F^-; crisscross to SnF2." },
+                { rule: "Polyatomic Ionic Formulas", link: "nomenclature.html", q: "Choose the formula for Iron(II) phosphate:", opts: ["FePO4", "Fe2(PO4)3", "Fe3(PO4)2", "Fe3P2"], ans: 2, hint: "Fe^2+ (+2) and PO4^3- (-3) crisscross to Fe3(PO4)2." },
+                { rule: "Polyatomic Ionic Formulas", link: "nomenclature.html", q: "Choose the formula for Ammonium sulfate:", opts: ["NH4SO4", "(NH4)2SO4", "NH4(SO4)2", "(NH4)2SO3"], ans: 1, hint: "NH4^+ (+1) and SO4^2- (-2) require two ammonium groups in parentheses." },
+                { rule: "Polyatomic Ionic Formulas", link: "nomenclature.html", q: "Choose the formula for Aluminum carbonate:", opts: ["AlCO3", "Al2(CO3)3", "Al3(CO3)2", "Al2C3"], ans: 1, hint: "Al^3+ (+3) and CO3^2- (-2) crisscross to Al2(CO3)3." },
+                { rule: "Polyatomic Ionic Naming", link: "nomenclature.html", q: "What is the correct name for Cu(NO3)2?", opts: ["Copper (I) nitrate", "Copper (II) nitrate", "Copper (II) nitrite", "Copper dinitrate"], ans: 1, hint: "Two NO3^- ions give -2 total, so Copper is +2 -> Copper (II) nitrate." },
                 { rule: "Binary Acids", link: "nomenclature.html", q: "Choose the correct name for aqueous HI:", opts: ["Iodic acid", "Iodous acid", "Hydroiodic acid", "Hydrogen iodide acid"], ans: 2, hint: "No oxygen is present, so use 'hydro-' + root + '-ic acid'." },
-                { rule: "Oxyacids", link: "nomenclature.html", q: "Choose the correct name for HClO₃ (containing chlorate, ClO₃⁻):", opts: ["Hydrochloric acid", "Chloric acid", "Chlorous acid", "Perchloric acid"], ans: 1, hint: "Never use 'hydro-' for oxyacids; '-ate' polyatomic ions change to '-ic acid'." },
-                { rule: "Oxyacids", link: "nomenclature.html", q: "What is the formula for phosphoric acid (from phosphate, PO₄³⁻)?", opts: ["HPO₄", "H₂PO₄", "H₃PO₄", "H₃PO₃"], ans: 2, hint: "Phosphate has a -3 charge, so three H⁺ ions are needed to balance it." }
+                { rule: "Binary Acids", link: "nomenclature.html", q: "Choose the correct name for H2Se(aq):", opts: ["Selenic acid", "Hydroselenic acid", "Selenous acid", "Hydroselenous acid"], ans: 1, hint: "Binary acids without oxygen begin with 'hydro-' and end with '-ic acid'." },
+                { rule: "Oxyacid Naming", link: "nomenclature.html", q: "Choose the correct name for HClO3 (containing chlorate, ClO3^-):", opts: ["Hydrochloric acid", "Chloric acid", "Chlorous acid", "Perchloric acid"], ans: 1, hint: "Never use 'hydro-' for oxyacids; '-ate' polyatomic ions change to '-ic acid'." },
+                { rule: "Oxyacid Formulas", link: "nomenclature.html", q: "What is the formula for phosphoric acid (from phosphate, PO4^3-)?", opts: ["HPO4", "H2PO4", "H3PO4", "H3PO3"], ans: 2, hint: "Phosphate has a -3 charge, so three H+ ions are needed to balance it." },
+                { rule: "Oxyacid Formulas", link: "nomenclature.html", q: "What is the formula for nitrous acid (from nitrite, NO2^-)?", opts: ["HNO3", "HNO2", "H2NO2", "HN3"], ans: 1, hint: "Nitrite is NO2^- (-1), so one H+ gives HNO2." }
             ]
         };
 
+        let studentName = "";
+        let studentGroup = "";
         let examQuestions = [];
         let userAnswers = [];
         let flagged = [];
         let currentIdx = 0;
         let secondsLeft = 90 * 60;
         let timerInterval = null;
+        let examSummaryData = null;
 
         function shuffle(arr) {
             const copy = [...arr];
@@ -346,9 +372,25 @@
         }
 
         function startExam() {
+            const nameInput = document.getElementById('studentNameInput').value.trim();
+            const groupInput = document.getElementById('studentGroupInput').value.trim();
+            const errEl = document.getElementById('nameErrorMsg');
+
+            if (!nameInput) {
+                errEl.classList.remove('hidden');
+                document.getElementById('studentNameInput').focus();
+                return;
+            }
+            errEl.classList.add('hidden');
+            studentName = nameInput;
+            studentGroup = groupInput;
+
+            // Exact 40-question distribution:
+            // Module 1: 7 | Module 2: 7 | Module 3: 6 | Module 4 (Nomenclature): 20 (50% of test)
+            const quota = { 1: 7, 2: 7, 3: 6, 4: 20 };
             examQuestions = [];
             [1, 2, 3, 4].forEach(mod => {
-                const picked = shuffle(questionBank[mod]).slice(0, 10).map(item => ({ ...item, module: mod }));
+                const picked = shuffle(questionBank[mod]).slice(0, quota[mod]).map(item => ({ ...item, module: mod }));
                 examQuestions.push(...picked);
             });
             examQuestions = shuffle(examQuestions);
@@ -499,64 +541,227 @@
             const elapsedSecs = (90 * 60) - Math.max(0, secondsLeft);
             const minsUsed = Math.floor(elapsedSecs / 60);
             const secsUsed = elapsedSecs % 60;
-            document.getElementById('timeTakenText').textContent = `Completed in ${minsUsed}m ${secsUsed}s • 40 Randomized Final Exam Items`;
+            const timeStr = `${minsUsed}m ${secsUsed}s`;
+            const groupLabel = studentGroup ? ` • Group: ${studentGroup}` : "";
+
+            document.getElementById('resultStudentHeader').textContent = `Student: ${studentName}${groupLabel}`;
+            document.getElementById('timeTakenText').textContent = `Completed in ${timeStr} • 40 Questions (20 Nomenclature + 20 Core Chemistry)`;
 
             let totalCorrect = 0;
             const modScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
-            const missedItems = [];
+            const allReviewItems = [];
             const letters = ['A', 'B', 'C', 'D'];
 
             examQuestions.forEach((qObj, idx) => {
                 const chosen = userAnswers[idx];
-                if (chosen === qObj.ans) {
+                const isRight = chosen === qObj.ans;
+                if (isRight) {
                     totalCorrect++;
                     modScores[qObj.module]++;
-                } else {
-                    missedItems.push({
-                        num: idx + 1,
-                        qObj,
-                        chosenText: chosen !== null ? `${letters[chosen]}) ${qObj.opts[chosen]}` : "Unanswered"
-                    });
                 }
+                allReviewItems.push({
+                    num: idx + 1,
+                    isCorrect: isRight,
+                    qObj,
+                    chosenText: chosen !== null ? `${letters[chosen]}) ${qObj.opts[chosen]}` : "Unanswered",
+                    correctText: `${letters[qObj.ans]}) ${qObj.opts[qObj.ans]}`
+                });
             });
 
             const pct = Math.round((totalCorrect / 40) * 100);
             document.getElementById('finalScoreBig').textContent = `${totalCorrect} / 40`;
             document.getElementById('finalPctText').textContent = `${pct}% Score`;
-            document.getElementById('resMod1').textContent = `${modScores[1]} / 10`;
-            document.getElementById('resMod2').textContent = `${modScores[2]} / 10`;
-            document.getElementById('resMod3').textContent = `${modScores[3]} / 10`;
-            document.getElementById('resMod4').textContent = `${modScores[4]} / 10`;
+            document.getElementById('resMod1').textContent = `${modScores[1]} / 7`;
+            document.getElementById('resMod2').textContent = `${modScores[2]} / 7`;
+            document.getElementById('resMod3').textContent = `${modScores[3]} / 6`;
+            document.getElementById('resMod4').textContent = `${modScores[4]} / 20`;
+
+            examSummaryData = {
+                studentName,
+                studentGroup,
+                timeStr,
+                totalCorrect,
+                pct,
+                modScores,
+                allReviewItems
+            };
 
             const list = document.getElementById('diagnosticList');
-            if (missedItems.length === 0) {
-                list.innerHTML = `
-                    <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-6 text-center text-emerald-950">
-                        <i class="fa-solid fa-award text-4xl text-emerald-600 mb-2"></i>
-                        <h3 class="text-lg font-extrabold">Flawless 40 / 40 Mastery!</h3>
-                        <p class="text-sm mt-1">You answered every single randomized question accurately under timed conditions. You are ready for the final exam!</p>
-                    </div>
-                `;
-                return;
-            }
-
-            list.innerHTML = missedItems.map(item => `
-                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            list.innerHTML = allReviewItems.map(item => `
+                <div class="p-5 rounded-2xl border ${item.isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200'} space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-lg">
-                            Question #${item.num} • Module ${item.qObj.module}: ${item.qObj.rule}
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${item.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            Q#${item.num} • ${item.isCorrect ? 'CORRECT' : 'REVIEW NEEDED'} • Topic: ${item.qObj.rule}
                         </span>
                         <a href="${item.qObj.link}" class="text-xs font-bold text-indigo-600 hover:underline">
-                            Practice This Rule in Module ${item.qObj.module} →
+                            Open Module ${item.qObj.module} Practice →
                         </a>
                     </div>
                     <p class="text-sm font-semibold text-slate-900 whitespace-pre-line">${item.qObj.q}</p>
-                    <p class="text-xs text-rose-700 font-medium"><strong>Your Selection:</strong> ${item.chosenText}</p>
-                    <div class="bg-amber-50 border-l-4 border-amber-400 p-3 rounded-r-xl text-xs text-amber-950">
-                        <strong><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>Socratic Clue (Try solving again):</strong> ${item.qObj.hint}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                        <div class="p-2.5 rounded-xl bg-white border ${item.isCorrect ? 'border-emerald-200 text-emerald-900' : 'border-rose-200 text-rose-800'}">
+                            <strong>Your Answer:</strong> ${item.chosenText}
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-950">
+                            <strong>Correct Answer:</strong> ${item.correctText}
+                        </div>
                     </div>
+                    ${!item.isCorrect ? `
+                        <div class="text-xs text-amber-950 bg-amber-50 border-l-4 border-amber-400 p-2.5 rounded-r-lg">
+                            <strong>Topic to Review:</strong> Module ${item.qObj.module} — ${item.qObj.rule} (${item.qObj.hint})
+                        </div>
+                    ` : ''}
                 </div>
             `).join('');
+        }
+
+        function downloadPDFReport() {
+            if (!examSummaryData || !window.jspdf) return;
+            const { jsPDF } = window.jspdf;
+            // US Letter size: 8.5 x 11 inches = 215.9 x 279.4 mm
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margin = 15;
+            const usableWidth = pageWidth - margin * 2;
+            let y = 18;
+
+            const checkPageBreak = (neededHeight) => {
+                if (y + neededHeight > pageHeight - 16) {
+                    doc.addPage();
+                    y = 18;
+                }
+            };
+
+            // Report Header Banner
+            doc.setFillColor(30, 27, 75); // Indigo-950
+            doc.rect(margin, y - 6, usableWidth, 26, 'F');
+            doc.setTextColor(251, 191, 36); // Amber-400
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(14);
+            doc.text('PrepaPractica - Chemistry I Mock Exam Diagnostic Report', margin + 5, y + 2);
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            const grpTxt = examSummaryData.studentGroup ? ` | Group: ${examSummaryData.studentGroup}` : '';
+            doc.text(`Student: ${examSummaryData.studentName}${grpTxt} | Date: ${dateStr}`, margin + 5, y + 9);
+            doc.text(`Final Score: ${examSummaryData.totalCorrect} / 40 (${examSummaryData.pct}%) | Time Taken: ${examSummaryData.timeStr}`, margin + 5, y + 15);
+            y += 27;
+
+            // Section Breakdown Box
+            doc.setFillColor(241, 245, 249);
+            doc.rect(margin, y, usableWidth, 14, 'F');
+            doc.setTextColor(15, 23, 42);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.text(
+                `Section Scores:   1. Matter: ${examSummaryData.modScores[1]}/7   |   2. Atoms: ${examSummaryData.modScores[2]}/7   |   3. Electrons: ${examSummaryData.modScores[3]}/6   |   4. Nomenclature: ${examSummaryData.modScores[4]}/20`,
+                margin + 4,
+                y + 9
+            );
+            y += 20;
+
+            // Topics to Review Summary (Unique missed topics)
+            const missedTopics = [...new Set(
+                examSummaryData.allReviewItems
+                    .filter(i => !i.isCorrect)
+                    .map(i => `Module ${i.qObj.module}: ${i.qObj.rule}`)
+            )];
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(180, 83, 9);
+            doc.text('Priority Topics to Review:', margin, y);
+            y += 5;
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9.5);
+            doc.setTextColor(30, 41, 59);
+            if (missedTopics.length === 0) {
+                doc.text('None! 100% Mastery achieved across all topics.', margin + 3, y);
+                y += 8;
+            } else {
+                missedTopics.forEach(topic => {
+                    checkPageBreak(6);
+                    doc.text(`- ${topic}`, margin + 3, y);
+                    y += 5;
+                });
+                y += 4;
+            }
+
+            // Divider
+            doc.setDrawColor(203, 213, 225);
+            doc.line(margin, y, pageWidth - margin, y);
+            y += 7;
+
+            // Detailed Question-by-Question Breakdown
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(11);
+            doc.setTextColor(15, 23, 42);
+            doc.text('Detailed Question Breakdown (Question, Your Answer, Correct Answer & Topic):', margin, y);
+            y += 7;
+
+            examSummaryData.allReviewItems.forEach(item => {
+                const cleanQ = item.qObj.q.replace(/\n/g, ' ');
+                const qLines = doc.splitTextToSize(`Q${item.num}. ${cleanQ}`, usableWidth - 6);
+                const userLines = doc.splitTextToSize(`Your Answer: ${item.chosenText}`, usableWidth - 6);
+                const corrLines = doc.splitTextToSize(`Correct Answer: ${item.correctText}`, usableWidth - 6);
+                const topicLine = `Topic to Review: Module ${item.qObj.module} - ${item.qObj.rule} (${item.isCorrect ? 'Mastered' : 'Needs Review'})`;
+                const topicLines = doc.splitTextToSize(topicLine, usableWidth - 6);
+
+                const blockHeight = (qLines.length + userLines.length + corrLines.length + topicLines.length) * 4.5 + 8;
+                checkPageBreak(blockHeight);
+
+                // Subtle background tint per item
+                if (item.isCorrect) {
+                    doc.setFillColor(240, 253, 244);
+                } else {
+                    doc.setFillColor(254, 242, 242);
+                }
+                doc.rect(margin, y - 3.5, usableWidth, blockHeight - 2, 'F');
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text(qLines, margin + 3, y);
+                y += qLines.length * 4.5;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                if (item.isCorrect) {
+                    doc.setTextColor(21, 128, 61);
+                } else {
+                    doc.setTextColor(185, 28, 28);
+                }
+                doc.text(userLines, margin + 3, y);
+                y += userLines.length * 4.5;
+
+                doc.setTextColor(21, 128, 61);
+                doc.setFont('helvetica', 'bold');
+                doc.text(corrLines, margin + 3, y);
+                y += corrLines.length * 4.5;
+
+                doc.setTextColor(71, 85, 105);
+                doc.setFont('helvetica', 'italic');
+                doc.text(topicLines, margin + 3, y);
+                y += topicLines.length * 4.5 + 5;
+            });
+
+            // Page Footer Numbers
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`PrepaPractica Diagnostic Report - ${examSummaryData.studentName} | Page ${p} of ${totalPages}`, margin, pageHeight - 8);
+            }
+
+            const safeFileName = examSummaryData.studentName.replace(/[^a-zA-Z0-9_-]/g, '_');
+            doc.save(`PrepaPractica_MockExam_${safeFileName}.pdf`);
         }
 
         function openRefModal() {
